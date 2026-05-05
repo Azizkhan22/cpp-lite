@@ -1,0 +1,90 @@
+// ============================================================
+//  SAMPLE INPUT — C++ Lite with Python-style declarations
+//  File: sample.cpl
+//
+//  Demonstrates:
+//    - Auto type inference (no datatype needed)
+//    - Explicit type declarations
+//    - Arithmetic & logical expressions
+//    - if / else if / else
+//    - while loop
+//    - do-while loop
+//    - for loop
+//    - cout / cin output/input
+//    - Nested blocks & scoping
+// ============================================================
+
+// ---- Auto-inferred variable declarations ----
+name = "Aziz";
+age  = 21;
+gpa  = 3.85;
+grade = 'A';
+passed = true;
+
+// ---- Explicit typed declarations ----
+int counter = 0;
+double salary = 75000.50;
+string department = "Computer Science";
+
+// ---- Arithmetic ----
+total = age + 4;
+ratio = gpa / 4.0;
+
+// ---- Output ----
+cout << "Name: " << name << endl;
+cout << "Age: " << age << endl;
+cout << "GPA: " << gpa << endl;
+cout << "Passed: " << passed << endl;
+
+// ---- If / else if / else ----
+if (gpa >= 3.5) {
+    cout << "Dean's List!" << endl;
+} else if (gpa >= 3.0) {
+    cout << "Good Standing" << endl;
+} else {
+    cout << "Needs Improvement" << endl;
+}
+
+// ---- While loop ----
+i = 1;
+while (i <= 5) {
+    cout << "Count: " << i << endl;
+    i++;
+}
+
+// ---- For loop (auto-typed iterator) ----
+for (j = 0; j < 3; j++) {
+    cout << "Iteration: " << j << endl;
+}
+
+// ---- For loop with explicit type ----
+for (int k = 10; k > 0; k--) {
+    counter += 1;
+}
+
+// ---- Do-while loop ----
+x = 0;
+do {
+    x = x + 2;
+    cout << "x = " << x << endl;
+} while (x < 8);
+
+// ---- Nested blocks ----
+score = 95;
+if (score > 90) {
+    label = "Excellent";
+    bonus = 500;
+    cout << label << " - Bonus: " << bonus << endl;
+} else {
+    label = "Average";
+    cout << label << endl;
+}
+
+// ---- Mixed expressions ----
+result = (age * 2) + (counter - 1);
+flag = (passed && (gpa > 3.0)) || (score >= 90);
+
+cout << "Result: " << result << endl;
+cout << "Flag: " << flag << endl;
+cout << "Department: " << department << endl;
+cout << "Salary: " << salary << endl;

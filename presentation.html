@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C++ Lite Compiler – Presentation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        bricolage: ['Bricolage Grotesque', 'sans-serif'],
+                        inter: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            yellow: '#F9DB79',
+                            dark: '#2F2E2E',
+                            light: '#FDF1EC',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 6px }
+        ::-webkit-scrollbar-track { background: #fff }
+        ::-webkit-scrollbar-thumb { background: #ddd; border-radius: 10px }
+        ::-webkit-scrollbar-thumb:hover { background: #2F2E2E }
+
+        body { font-family: 'Inter', sans-serif; background: #FAFAFA; overflow: hidden; }
+
+        .slide { 
+            display: none; 
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+        .slide.active { 
+            display: flex; 
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .code-block {
+            background: #1e1e2e;
+            color: #cdd6f4;
+            border-radius: 16px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            line-height: 1.7;
+            overflow-x: auto;
+        }
+        .code-block .keyword { color: #cba6f7; }
+        .code-block .type { color: #89b4fa; }
+        .code-block .string { color: #a6e3a1; }
+        .code-block .number { color: #fab387; }
+        .code-block .char-lit { color: #f9e2af; }
+        .code-block .bool-lit { color: #f38ba8; }
+        .code-block .comment { color: #6c7086; font-style: italic; }
+        .code-block .ident { color: #cdd6f4; }
+        .code-block .op { color: #89dceb; }
+        .code-block .io { color: #f5c2e7; }
+        .code-block .include { color: #f38ba8; }
+
+        .flow-arrow {
+            width: 2px;
+            height: 32px;
+            background: linear-gradient(to bottom, #F9DB79, rgba(249,219,121,0.3));
+            margin: 0 auto;
+            position: relative;
+        }
+        .flow-arrow::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+            border-top: 8px solid rgba(249,219,121,0.3);
+        }
+
+        .flow-box {
+            background: white;
+            border: 1.5px solid rgba(0,0,0,0.08);
+            border-radius: 16px;
+            padding: 12px 24px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 13px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        .flow-box:hover {
+            border-color: #F9DB79;
+            box-shadow: 0 8px 30px rgba(249,219,121,0.25);
+            transform: translateY(-2px);
+        }
+        .flow-box.highlight {
+            background: #2F2E2E;
+            color: #F9DB79;
+            border-color: #2F2E2E;
+        }
+
+        .tree-line { 
+            border-left: 2px solid #e5e5e5; 
+            margin-left: 12px; 
+            padding-left: 20px; 
+        }
+
+        .dot-indicator {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: #ddd;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .dot-indicator.active {
+            background: #2F2E2E;
+            width: 24px;
+            border-radius: 4px;
+        }
+
+        .feature-card {
+            background: white;
+            border: 1px solid rgba(0,0,0,0.06);
+            border-radius: 20px;
+            padding: 24px;
+            transition: all 0.4s ease;
+        }
+        .feature-card:hover {
+            box-shadow: 0 20px 60px rgba(0,0,0,0.08);
+            transform: translateY(-4px);
+        }
+
+        .nav-btn {
+            width: 48px; height: 48px;
+            border-radius: 50%;
+            background: white;
+            border: 1.5px solid rgba(0,0,0,0.08);
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+        }
+        .nav-btn:hover {
+            background: #2F2E2E;
+            border-color: #2F2E2E;
+            color: white;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 100px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(1); opacity: 0.5; }
+            100% { transform: scale(1.8); opacity: 0; }
+        }
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-40px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(40px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .slide.active .anim-left { animation: slideInLeft 0.6s ease forwards; }
+        .slide.active .anim-right { animation: slideInRight 0.6s ease forwards; }
+        .slide.active .anim-up { animation: fadeInUp 0.6s ease forwards; }
+        .slide.active .anim-up-d1 { animation: fadeInUp 0.6s ease 0.1s forwards; opacity: 0; }
+        .slide.active .anim-up-d2 { animation: fadeInUp 0.6s ease 0.2s forwards; opacity: 0; }
+        .slide.active .anim-up-d3 { animation: fadeInUp 0.6s ease 0.3s forwards; opacity: 0; }
+        .slide.active .anim-up-d4 { animation: fadeInUp 0.6s ease 0.4s forwards; opacity: 0; }
+        .slide.active .anim-up-d5 { animation: fadeInUp 0.6s ease 0.5s forwards; opacity: 0; }
+
+        .noise-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 9999; opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        .table-row { transition: background 0.2s ease; }
+        .table-row:hover { background: rgba(249,219,121,0.08); }
+
+        .challenge-card {
+            background: white;
+            border-radius: 20px;
+            padding: 28px;
+            border: 1px solid rgba(0,0,0,0.06);
+            position: relative;
+            overflow: hidden;
+        }
+        .challenge-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 4px; height: 100%;
+            background: linear-gradient(to bottom, #F9DB79, rgba(249,219,121,0.2));
+        }
+    </style>
+</head>
+<body>
+    <div class="noise-overlay"></div>
+
+    <!-- Progress Bar -->
+    <div class="fixed top-0 left-0 w-full h-1 bg-gray-100 z-50">
+        <div id="progressBar" class="h-full bg-brand-dark transition-all duration-500 ease-out" style="width: 6.67%"></div>
+    </div>
+
+    <!-- Slide Counter -->
+    <div class="fixed top-6 right-8 z-50 font-mono text-xs text-gray-400 tracking-wider">
+        <span id="currentSlideNum" class="text-brand-dark font-semibold">01</span>
+        <span class="mx-1">/</span>
+        <span>15</span>
+    </div>
+
+    <!-- Navigation Dots -->
+    <div class="fixed right-8 top-1/2 -translate-y-1/2 z-50 flex flex-col gap-2" id="dotContainer"></div>
+
+    <!-- Nav Arrows -->
+    <div class="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 flex items-center gap-4">
+        <button class="nav-btn" onclick="prevSlide()" id="prevBtn">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        </button>
+        <div class="px-4 py-2 bg-white/80 backdrop-blur-md rounded-full border border-black/5 text-xs font-mono text-gray-400">
+            <span id="slideLabel">Title</span>
+        </div>
+        <button class="nav-btn" onclick="nextSlide()" id="nextBtn">
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+    </div>
+
+    <!-- ==================== SLIDES ==================== -->
+    <div class="w-full h-screen flex items-center justify-center p-8 md:p-16" id="slideContainer">
+
+        <!-- SLIDE 1: Title -->
+        <div class="slide active flex-col items-center justify-center text-center w-full max-w-4xl" data-label="Title">
+            <div class="anim-up-d1 mb-6">
+                <div class="badge bg-brand-light text-brand-dark border border-brand-yellow/30">
+                    <span class="w-2 h-2 rounded-full bg-brand-yellow"></span>
+                    Compiler Construction Project
+                </div>
+            </div>
+            <h1 class="anim-up-d2 font-bricolage text-5xl md:text-7xl lg:text-8xl font-semibold text-brand-dark tracking-tight leading-[0.92] mb-6">
+                C++ Lite<br>
+                <span class="relative inline-block">
+                    Compiler
+                    <svg class="absolute -bottom-2 left-0 w-full" viewBox="0 0 300 12" fill="none">
+                        <path d="M2 8 Q75 2 150 8 Q225 14 298 6" stroke="#F9DB79" stroke-width="4" stroke-linecap="round"/>
+                    </svg>
+                </span>
+            </h1>
+            <p class="anim-up-d3 text-lg md:text-xl text-gray-500 max-w-2xl mx-auto mb-10 leading-relaxed">
+                Auto Type Inference Engine — A Python-Style C++ Compiler
+            </p>
+            <div class="anim-up-d4 flex items-center gap-6 text-sm text-gray-400">
+                <span class="flex items-center gap-2"><i data-lucide="code-2" class="w-4 h-4"></i> Flex + Bison</span>
+                <span class="w-1 h-1 rounded-full bg-gray-300"></span>
+                <span class="flex items-center gap-2"><i data-lucide="tag" class="w-4 h-4"></i> v1.0</span>
+                <span class="w-1 h-1 rounded-full bg-gray-300"></span>
+                <span class="flex items-center gap-2"><i data-lucide="graduation-cap" class="w-4 h-4"></i> 2025</span>
+            </div>
+            <div class="anim-up-d5 mt-12 flex items-center gap-2 text-xs text-gray-400 animate-bounce">
+                <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                Press → or click arrow
+            </div>
+        </div>
+
+        <!-- SLIDE 2: Project Overview -->
+        <div class="slide flex-col items-center justify-center w-full max-w-5xl" data-label="Overview">
+            <div class="w-full">
+                <div class="anim-up mb-2">
+                    <div class="badge bg-brand-light text-brand-dark border border-brand-yellow/30 text-[10px]">01 — OVERVIEW</div>
+                </div>
+                <h2 class="anim-up-d1 font-bricolage text-4xl md:text-5xl font-semibold text-brand-dark tracking-tight mb-10">Project Overview</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="anim-up-d2 feature-card">
+                        <div class="w-10 h-10 rounded-xl bg-brand-light flex items-center justify-center mb-4">
+                            <i data-lucide="file-code-2" class="w-5 h-5 text-brand-dark"></i>
+                        </div>
+                        <h3 class="font-bricolage font-semibold text-brand-dark text-lg mb-2">What It Is</h3>
+                        <p class="text-gray-500 text-sm leading-relaxed">A flex/bison-based compiler for a simplified C++ dialect that eliminates explicit type declarations.</p>
+                    </div>
+                    <div class="anim-up-d3 feature-card">
+                        <div class="w-10 h-10 rounded-xl bg-brand-light flex items-center justify-center mb-4">
+                            <i data-lucide="sparkles" class="w-5 h-5 text-brand-dark"></i>
+                        </div>
+                        <h3 class="font-bricolage font-semibold text-brand-dark text-lg mb-2">Key Innovation</h3>
+                        <p class="text-gray-500 text-sm leading-relaxed">Python-style auto type inference — the compiler deduces types from literal values automatically.</p>
+                    </div>
+                    <div class="anim-up-d4 feature-card">
+                        <div class="w-10 h-10 rounded-xl bg-brand-light flex items-center justify-center mb-4">
+                            <i data-lucide="arrow-down-to-line" class="w-5 h-5 text-brand-dark"></i>
+                        </div>
+                        <h3 class="font-bricolage font-semibold text-brand-dark text-lg mb-2">Input / Output</h3>
+                        <p class="text-gray-500 text-sm leading-relaxed"><strong class="text-brand-dark">In:</strong> .cpl source files &nbsp;→&nbsp; <strong class="text-brand-dark">Out:</strong> Complete C++ .txt files with inferred types</p>
+                    </div>
+                    <div class="anim-up-d5 feature-card">
+                        <div class="w-10 h-10 rounded-xl bg-brand-light flex items-center justify-center mb-4">
+                            <i data-lucide="layers" class="w-5 h-5 text-brand-dark"></i>
+                        </div>
+                        <h3 class="font-bricolage font-semibold text-brand-dark text-lg mb-2">Tech Stack</h3>
+                        <div class="flex flex-wrap gap-2 mt-2">
+                            <span class="badge bg-gray-100 text-gray-600">Flex</span>
+                            <span class="badge bg-gray-100 text-gray-600">Bison</span>
+                            <span class="badge bg-gray-100 text-gray-600">C++</span>
+                            <span class="badge bg-gray-100 text-gray-600">Make</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 3: Key Features -->
+        <div class="slide flex-col items-center justify-center w-full max-w-5xl" data-label="Features">
+            <div class="w-full">
+                <div class="anim-up mb-2">
+                    <div class="badge bg-brand-light text-brand-dark border border-brand-yellow/30 text-[10px]">02 — FEATURES</div>
+                </div>
+                <h2 class="anim-up-d1 font-bricolage text-4xl md:text-5xl font-semibold text-brand-dark tracking-tight mb-10">Key Features</h2>
+                <div class="space-y-5">
+                    <div class="anim-up-d2 feature-card flex gap-5 items-start">
+                        <div class="w-12 h-12 rounded-2xl bg-brand-dark text-brand-yellow flex items-center justify-center shrink-0">
+                            <i data-lucide="wand-2" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bricolage font-semibold text-brand-dark text-lg mb-1">Auto Type Inference</h3>
+                            <p class="text-gray-500 text-sm leading-relaxed mb-2">Automatically deduce types from literals — no explicit type declarations needed.</p>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="text-xs font-mono bg-blue-50 text-blue-600 px-2 py-1 rounded-lg">int</span>
+                                <span class="text-xs font-mono bg-green-50 text-green-600 px-2 py-1 rounded-lg">double</span>
+                                <span class="text-xs font-mono bg-yellow-50 text-yellow-600 px-2 py-1 rounded-lg">char</span>
+                                <span class="text-xs font-mono bg-purple-50 text-purple-600 px-2 py-1 rounded-lg">string</span>
+                                <span class="text-xs font-mono bg-pink-50 text-pink-600 px-2 py-1 rounded-lg">bool</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="anim-up-d3 feature-card flex gap-5 items-start">
+                        <div class="w-12 h-12 rounded-2xl bg-brand-dark text-brand-yellow flex items-center justify-center shrink-0">
+                            <i data-lucide="git-branch" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bricolage font-semibold text-brand-dark text-lg mb-1">Complete Language Support</h3>
+                            <p class="text-gray-500 text-sm leading-relaxed">if/else if/else, while, do-while, for loops · cout, cin, endl · Full operator set · Single & block comments</p>
+                        </div>
+                    </div>
+                    <div class="anim-up-d4 feature-card flex gap-5 items-start">
+                        <div class="w-12 h-12 rounded-2xl bg-brand-dark text-brand-yellow flex items-center justify-center shrink-0">
+                            <i data-lucide="shield-check" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bricolage font-semibold text-brand-dark text-lg mb-1">Type Safety with Symbols</h3>
+                            <p class="text-gray-500 text-sm leading-relaxed">Symbol table with scope management · Nested block scoping · Type checking during compilation</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 4: Type Inference Rules -->
+        <div class="slide flex-col items-center justify-center w-full max-w-4xl" data-label="Type Rules">
+            <div class="w-full">
+                <div class="anim-up mb-2">
+                    <div class="badge bg-brand-light text-brand-dark border border-brand-yellow/30 text-[10px]">03 — TYPE INFERENCE</div>
+                </div>
+                <h2 class="anim-up-d1 font-bricolage text-4xl md:text-5xl font-semibold text-brand-dark tracking-tight mb-10">Type Inference Rules</h2>
+                <div class="anim-up-d2 bg-white rounded-[24px] border border-black/[0.06] overflow-hidden shadow-sm">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="bg-brand-dark text-white">
+                                <th class="text-left px-6 py-4 font-semibold text-xs uppercase tracking-wider">Literal Pattern</th>
+                                <th class="text-left px-6 py-4 font-semibold text-xs uppercase tracking-wider">Inferred Type</th>
+                                <th class="text-left px-6 py-4 font-semibold text-xs uppercase tracking-wider">Example</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-black/[0.04]">
+                            <tr class="table-row">
+                                <td class="px-6 py-4 font-mono text-orange-500 text-xs">42, -7, 100</td>
+                                <td class="px-6 py-4"><span class="badge bg-blue-50 text-blue-600">int</span></td>
+                                <td class="px-6 py-4 font-mono text-xs text-gray-600">a = 23;</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-6 py-4 font-mono text-orange-500 text-xs">3.14, -0.5, 2.0</td>
+                                <td class="px-6 py-4"><span class="badge bg-green-50 text-green-600">double</span></td>
+                                <td class="px-6 py-4 font-mono text-xs text-gray-600">b = 3.14;</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-6 py-4 font-mono text-yellow-500 text-xs">'A', '\n'</td>
+                                <td class="px-6 py-4"><span class="badge bg-yellow-50 text-yellow-700">char</span></td>
+                                <td class="px-6 py-4 font-mono text-xs text-gray-600">c = 'X';</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-6 py-4 font-mono text-green-400 text-xs">"hello", "world"</td>
+                                <td class="px-6 py-4"><span class="badge bg-purple-50 text-purple-600">string</span></td>
+                                <td class="px-6 py-4 font-mono text-xs text-gray-600">d = "Aziz";</td>
+                            </tr>
+                            <tr class="table-row">
+                                <td class="px-6 py-4 font-mono text-pink-400 text-xs">true, false</td>
+                                <td class="px-6 py-4"><span class="badge bg-pink-50 text-pink-600">bool</span></td>
+                                <td class="px-6 py-4 font-mono text-xs text-gray-600">e = true;</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 5: Before & After -->
+        <div class="slide flex-col items-center justify-center w-full max-w-5xl" data-label="Code Example">
+            <div class="w-full">
+                <div class="anim-up mb-2">
+                    <div class="badge bg-brand-light text-brand-dark border border-brand-yellow/30 text-[10px]">04 — CODE EXAMPLE</div>
+                </div>
+                <h2 class="anim-up-d1 font-bricolage text-4xl md:text-5xl font-semibold text-brand-dark tracking-tight mb-10">Before & After</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="anim-left">
+                        <div class="flex items-center gap-2 mb-3">
+                            <div class="w-3 h-3 rounded-full bg-red-400"></div>
+                            <div class="w-3 h-3 rounded-full bg-yellow-400"></div>
+                            <div class="w-3 h-3 rounded-full bg-green-400"></div>
+                            <span class="ml-2 text-xs text-gray-400 font-mono">input.cpl</span>
+                        </div>
+                        <div class="code-block p-5">
+<span class="ident">name</span> <span class="op">=</span> <span class="string">"Aziz"</span>;
+<span class="ident">age</span> <span class="op">=</span> <span class="number">21</span>;
+<span class="ident">gpa</span> <span class="op">=</span> <span class="number">3.85</span>;
+<span class="ident">grade</span> <span class="op">=</span> <span class="char-lit">'A'</span>;
+<span class="ident">passed</span> <span class="op">=</span> <span class="bool-lit">true</span>;
+
+<span class="io">cout</span> <span class="op">&lt;&lt;</span> <span class="ident">name</span> <span class="op">&lt;&lt;</span> <span class="io">endl</span>;
+<span class="io">cout</span> <span class="op">&lt;&lt;</span> <span class="ident">age</span> <span class="op">&lt;&lt;</span> <span class="io">endl</span>;
+                        </div>
+                        <p class="text-xs text-gray-400 mt-2 flex items-center gap-1"><i data-lucide="file-input" class="w-3 h-3"></i> C++ Lite source — no types</p>
+                    </div>
+                    <div class="anim-right">
+                        <div class="flex items-center gap-2 mb-3">
+                            <div class="w-3 h-3 rounded-full bg-red-400"></div>
+                            <div class="w-3 h-3 rounded-full bg-yellow-400"></div>
+                            <div class="w-3 h-3 rounded-full bg-green-400"></div>
+                            <span class="ml-2 text-xs text-gray-400 font-mono">output.txt</span>
+                        </div>
+                        <div class="code-block p-5">
+<span class="include">#include &lt;string&gt;</span>
+<span class="keyword">using namespace</span> std;
+
+<span class="type">string</span> <span class="ident">name</span> <span class="op">=</span> <span class="string">"Aziz"</span>;
+<span class="type">int</span> <span class="ident">age</span> <span class="op">=</span> <span class="number">21</span>;
+<span class="type">double</span> <span class="ident">gpa</span> <span class="op">=</span> <span class="number">3.85</span>;
+<span class="type">char</span> <span class="ident">grade</span> <span class="op">=</span> <span class="char-lit">'A'</span>;
+<span class="type">bool</span> <span class="ident">passed</span> <span class="op">=</span> <span class="bool-lit">true</span>;
+
+<span class="io">cout</span> <span class="op">&lt;&lt;</span> <span class="ident">name</span> <span class="op">&lt;&lt;</span> <span class="io">endl</span>;
+<span class="io">cout</span> <span class="op">&lt;&lt;</span> <span class="ident">age</span> <span class="op">&lt;&lt;</span> <span class="io">endl</span>;
+                        </div>
+                        <p class="text-xs text-gray-400 mt-2 flex items-center gap-1"><i data-lucide="file-output" class="w-3 h-3"></i> Valid C++ — types inferred</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 6: Compiler Architecture -->
+        <div class="slide flex-col items-center justify-center w-full max-w-4xl" data-label="Architecture">
+            <div class="w-full">
+                <div class="anim-up mb-2">
+                    <div class="badge bg-brand-light text-brand-dark border border-brand-yellow/30 text-[10px]">05 — ARCHITECTURE</div>
+                </div>
+                <h2 class="anim-up-d1 font-bricolage text-4xl md:text-5xl font-semibold text-brand-dark tracking-tight mb-10">Compiler Architecture</h2>
+                <div class="anim-up-d2 flex flex-col items-center">
+                    <div class="flow-box w-64">
+                        <i data-lucide="file-text" class="w-4 h-4 inline-block mr-2 text-gray-400"></i>
+                        Input Source (.cpl)
+                    </div>
+                    <div class="flow-arrow"></div>
+                    <div class="flow-box highlight w-64">
+                        <i data-lucide="scan" class="w-4 h-4 inline-block mr-2"></i>
+                        LEXER (Flex)
+                    </div>
+                    <div class="flow-arrow"></div>
+                    <div class="flow-box highlight w-72">
+                        <i data-lucide="network" class="w-4 h-4 inline-block mr-2"></i>
+                        PARSER (Bison) — Type Inference
+                    </div>
+                    <div class="flow-arrow"></div>
+                    <div class="flow-box w-64">
+                        <i data-lucide="database" class="w-4 h-4 inline-block mr-2 text-gray-400"></i>
+                        Symbol Table — Scope Mgmt
+                    </div>
+                    <div class="flow-arrow"></div>
+                    <div class="flow-box highlight w-64">
+                        <i data-lucide="file-code" class="w-4 h-4 inline-block mr-2"></i>
+                        Code Generator
+                    </div>
+                    <div class="flow-arrow"></div>
+                    <div class="flow-box w-64">
+                        <i data-lucide="file-check" class="w-4 h-4 inline-block mr-2 text-gray-400"></i>
+                        Output File (.txt)
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 7: Language Features -->
+        <div class="slide flex-col items-center justify-center w-full max-w-5xl" data-label="Language">
+            <div class="w-full">
+                <div class="anim-up mb-2">
+                    <div class="badge bg-brand-light text-brand-dark border border-brand-yellow/30 text-[10px]">06 — LANGUAGE</div>
+                </div>
+                <h2 class="anim-up-d1 font-bricolage text-4xl md:text-5xl font-semibold text-brand-dark tracking-tight mb-10">Language Features</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="anim-up-d2 feature-card">
+                        <div class="w-10 h-10 rounded-xl bg-brand-light flex items-center justify-center mb-4">
+                            <i data-lucide="git-branch" class="w-5 h-5 text-brand-dark"></i>
+                        </div>
+                        <h3 class="font-bricolage font-semibold text-brand-dark mb-3">Control Structures</h3>
+                        <ul class="space-y-2 text-sm text-gray-500">
+                            <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-green-500 shrink-0 mt-0.5"></i> if / else if / else</li>
+                            <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-green-500 shrink-0 mt-0.5"></i> while loops</li>
+                            <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-green-500 shrink-0 mt-0.5"></i> do-while loops</li>
+                            <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-green-500 shrink-0 mt-0.5"></i> for loops</li>
+                        </ul>
+                    </div>
+                    <div class="anim-up-d3 feature-card">
+                        <div class="w-10 h-10 rounded-xl bg-brand-light flex items-center justify-center mb-4">
+                            <i data-lucide="terminal" class="w-5 h-5 text-brand-dark"></i>
+                        </div>
+                        <h3 class="font-bricolage font-semibold text-brand-dark mb-3">I/O Operations</h3>
+                        <ul class="space-y-2 text-sm text-gray-500">
+                            <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-green-500 shrink-0 mt-0.5"></i> cout &lt;&lt; output</li>
+                            <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-green-500 shrink-0 mt-0.5"></i> cin &gt;&gt; input</li>
+                            <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-green-500 shrink-0 mt-0.5"></i> endl newline</li>
+                            <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-green-500 shrink-0 mt-0.5"></i> Chained output</li>
+                        </ul>
+                    </div>
+                    <div class="anim-up-d4 feature-card">
+                        <div class="w-10 h-10 rounded-xl bg-brand-light flex items-center justify-center mb-4">
+                            <i data-lucide="hash" class="w-5 h-5 text-brand-dark"></i>
+                        </div>
+                        <h3 class="font-bricolage font-semibold text-brand-dark mb-3">Data Types</h3>
+                        <ul class="space-y-2 text-sm text-gray-500">
+                            <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-green-500 shrink-0 mt-0.5"></i> Auto-inferred types</li>
+                            <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-green-500 shrink-0 mt-0.5"></i> Explicit declarations</li>
+                            <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-green-500 shrink-0 mt-0.5"></i> Type mixing in expr</li>
+                            <li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-green-500 shrink-0 mt-0.5"></i> 5 built-in types</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 8: Project Structure -->
+        <div class="slide flex-col items-center justify-center w-full max-w-4xl" data-label="Structure">
+            <div class="w-full">
+                <div class="anim-up mb-2">
+                    <div class="badge bg-brand-light text-brand-dark border border-brand-yellow/30 text-[10px]">07 — STRUCTURE</div>
+                </div>
+                <h2 class="anim-up-d1 font-bricolage text-4xl md:text-5xl font-semibold text-brand-dark tracking-tight mb-10">Project Structure</h2>
+                <div class="anim-up-d2 bg-white rounded-[24px] border border-black/[0.06] p-8 shadow-sm">
+                    <div class="font-mono text-sm space-y-1">
+                        <div class="flex items-center gap-3 text-brand-dark font-semibold">
+                            <i data-lucide="folder" class="w-4 h-4"></i>
+                            cpp_lite_compiler/
+                        </div>
+                        <div class="tree-line space-y-1 mt-1">
+                            <div class="flex items-center gap-3 text-gray-600 py-1">
+                                <i data-lucide="file-code" class="w-4 h-4 text-orange-400"></i>
+                                <span>lexer.l</span>
+                                <span class="text-xs text-gray-400 ml-auto">→ Flex lexical analyzer</span>
+                            </div>
+                            <div class="flex items-center gap-3 text-gray-600 py-1">
+                                <i data-lucide="file-code" class="w-4 h-4 text-purple-400"></i>
+                                <span>parser.y</span>
+                                <span class="text-xs text-gray-400 ml-auto">→ Bison grammar & type inference</span>
+                            </div>
+                            <div class="flex items-center gap-3 text-gray-600 py-1">
+                                <i data-lucide="file-code" class="w-4 h-4 text-blue-400"></i>
+                                <span>main.cpp</span>
+                                <span class="text-xs text-gray-400 ml-auto">→ Driver with pretty printing</span>
+                            </div>
+                            <div class="flex items-center gap-3 text-gray-600 py-1">
+                                <i data-lucide="file" class="w-4 h-4 text-green-400"></i>
+                                <span>sample.cpl</span>
+                                <span class="text-xs text-gray-400 ml-auto">→ Example program</span>
+                            </div>
+                            <div class="flex items-center gap-3 text-gray-600 py-1">
+                                <i data-lucide="settings" class="w-4 h-4 text-gray-400"></i>
+                                <span>Makefile</span>
+                                <span class="text-xs text-gray-400 ml-auto">→ Build system</span>
+                            </div>
+                            <div class="flex items-center gap-3 text-gray-600 py-1">
+                                <i data-lucide="book-open" class="w-4 h-4 text-yellow-500"></i>
+                                <span>README.md</span>
+                                <span class="text-xs text-gray-400 ml-auto">→ Documentation</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 9: Technical Implementation -->
+        <div class="slide flex-col items-center justify-center w-full max-w-5xl" data-label="Technical">
+            <div class="w-full">
+                <div class="anim-up mb-2">
+                    <div class="badge bg-brand-light text-brand-dark border border-brand-yellow/30 text-[10px]">08 — TECHNICAL</div>
+                </div>
+                <h2 class="anim-up-d1 font-bricolage text-4xl md:text-5xl font-semibold text-brand-dark tracking-tight mb-10">Technical Implementation</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="anim-up-d2 feature-card">
+                        <div class="flex items-center gap-2 mb-4">
+                            <div class="w-8 h-8 rounded-lg bg-orange-100 flex items-center justify-center text-orange-600 font-mono text-xs font-bold">L</div>
+                            <h3 class="font-bricolage font-semibold text-brand-dark">Lexer</h3>
+                        </div>
+                        <ul class="space-y-2.5 text-sm text-gray-500">
+                            <li>• Regex token patterns</li>
+                            <li>• Line number tracking</li>
+                            <li>• Comment handling (//, /* */)</li>
+                            <li>• Keyword recognition</li>
+                            <li>• Operator tokenization</li>
+                        </ul>
+                    </div>
+                    <div class="anim-up-d3 feature-card">
+                        <div class="flex items-center gap-2 mb-4">
+                            <div class="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center text-purple-600 font-mono text-xs font-bold">P</div>
+                            <h3 class="font-bricolage font-semibold text-brand-dark">Parser</h3>
+                        </div>
+                        <ul class="space-y-2.5 text-sm text-gray-500">
+                            <li>• Context-free grammar</li>
+                            <li>• Type inference rules</li>
+                            <li>• Symbol table (MAX 1024)</li>
+                            <li>• Scope stack (MAX 64)</li>
+                            <li>• Semantic actions</li>
+                        </ul>
+                    </div>
+                    <div class="anim-up-d4 feature-card">
+                        <div class="flex items-center gap-2 mb-4">
+                            <div class="w-8 h-8 rounded-lg bg-green-100 flex items-center justify-center text-green-600 font-mono text-xs font-bold">G</div>
+                            <h3 class="font-bricolage font-semibold text-brand-dark">Code Gen</h3>
+                        </div>
+                        <ul class="space-y-2.5 text-sm text-gray-500">
+                            <li>• Direct C++ output</li>
+                            <li>• Type annotations</li>
+                            <li>• Include headers</li>
+                            <li>• Proper declarations</li>
+                            <li>• Clean formatting</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 10: Build & Usage -->
+        <div class="slide flex-col items-center justify-center w-full max-w-5xl" data-label="Build">
+            <div class="w-full">
+                <div class="anim-up mb-2">
+                    <div class="badge bg-brand-light text-brand-dark border border-brand-yellow/30 text-[10px]">09 — BUILD & USAGE</div>
+                </div>
+                <h2 class="anim-up-d1 font-bricolage text-4xl md:text-5xl font-semibold text-brand-dark tracking-tight mb-10">Build & Usage</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="anim-left">
+                        <h3 class="font-bricolage font-semibold text-brand-dark mb-4 flex items-center gap-2">
+                            <i data-lucide="package" class="w-5 h-5 text-brand-yellow"></i> Prerequisites
+                        </h3>
+                        <div class="code-block p-4 mb-6">
+<span class="comment"># Install build tools</span>
+<span class="io">sudo apt-get install</span> flex bison g++
+                        </div>
+                        <h3 class="font-bricolage font-semibold text-brand-dark mb-4 flex items-center gap-2">
+                            <i data-lucide="terminal" class="w-5 h-5 text-brand-yellow"></i> Make Commands
+                        </h3>
+                        <div class="code-block p-4">
+<span class="io">make</span>           <span class="comment"># Compile all</span>
+<span class="io">make run</span>       <span class="comment"># Build + run sample</span>
+<span class="io">make test</span>      <span class="comment"># Build + run + show</span>
+<span class="io">make clean</span>     <span class="comment"># Remove artifacts</span>
+                        </div>
+                    </div>
+                    <div class="anim-right">
+                        <h3 class="font-bricolage font-semibold text-brand-dark mb-4 flex items-center gap-2">
+                            <i data-lucide="play" class="w-5 h-5 text-brand-yellow"></i> Usage
+                        </h3>
+                        <div class="code-block p-4 mb-6">
+<span class="comment"># Using the driver (with pretty print)</span>
+<span class="ident">./main_driver</span> sample.cpl output.txt
+
+<span class="comment"># Using the compiler directly</span>
+<span class="ident">./compiler</span> input.cpl output.txt
+                        </div>
+                        <div class="feature-card !p-5">
+                            <div class="flex items-start gap-3">
+                                <div class="w-8 h-8 rounded-lg bg-yellow-100 flex items-center justify-center shrink-0">
+                                    <i data-lucide="lightbulb" class="w-4 h-4 text-yellow-600"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-brand-dark text-sm mb-1">Tip</h4>
+                                    <p class="text-xs text-gray-500 leading-relaxed">The driver displays source code with line numbers before compilation. Use <code class="bg-gray-100 px-1 rounded">make test</code> for the full experience.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 11: Advanced Features -->
+        <div class="slide flex-col items-center justify-center w-full max-w-5xl" data-label="Advanced">
+            <div class="w-full">
+                <div class="anim-up mb-2">
+                    <div class="badge bg-brand-light text-brand-dark border border-brand-yellow/30 text-[10px]">10 — ADVANCED</div>
+                </div>
+                <h2 class="anim-up-d1 font-bricolage text-4xl md:text-5xl font-semibold text-brand-dark tracking-tight mb-10">Advanced Features</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <div class="anim-up-d2 feature-card text-center !p-6">
+                        <div class="w-12 h-12 rounded-2xl bg-brand-light flex items-center justify-center mx-auto mb-4" style="animation: float 3s ease-in-out infinite">
+                            <i data-lucide="layers" class="w-6 h-6 text-brand-dark"></i>
+                        </div>
+                        <h3 class="font-bricolage font-semibold text-brand-dark mb-2 text-sm">Nested Block Scoping</h3>
+                        <p class="text-xs text-gray-500">Proper variable scope in nested blocks with push/pop semantics</p>
+                    </div>
+                    <div class="anim-up-d3 feature-card text-center !p-6">
+                        <div class="w-12 h-12 rounded-2xl bg-brand-light flex items-center justify-center mx-auto mb-4" style="animation: float 3s ease-in-out infinite 0.5s">
+                            <i data-lucide="check-circle" class="w-6 h-6 text-brand-dark"></i>
+                        </div>
+                        <h3 class="font-bricolage font-semibold text-brand-dark mb-2 text-sm">Type Consistency</h3>
+                        <p class="text-xs text-gray-500">Enforces type rules during compilation for safety</p>
+                    </div>
+                    <div class="anim-up-d4 feature-card text-center !p-6">
+                        <div class="w-12 h-12 rounded-2xl bg-brand-light flex items-center justify-center mx-auto mb-4" style="animation: float 3s ease-in-out infinite 1s">
+                            <i data-lucide="calculator" class="w-6 h-6 text-brand-dark"></i>
+                        </div>
+                        <h3 class="font-bricolage font-semibold text-brand-dark mb-2 text-sm">Full Operator Set</h3>
+                        <p class="text-xs text-gray-500">Arithmetic, logical, comparison, and assignment operators</p>
+                    </div>
+                    <div class="anim-up-d3 feature-card text-center !p-6">
+                        <div class="w-12 h-12 rounded-2xl bg-brand-light flex items-center justify-center mx-auto mb-4" style="animation: float 3s ease-in-out infinite 1.5s">
+                            <i data-lucide="alert-triangle" class="w-6 h-6 text-brand-dark"></i>
+                        </div>
+                        <h3 class="font-bricolage font-semibold text-brand-dark mb-2 text-sm">Error Reporting</h3>
+                        <p class="text-xs text-gray-500">Line-based error messages for easy debugging</p>
+                    </div>
+                    <div class="anim-up-d4 feature-card text-center !p-6">
+                        <div class="w-12 h-12 rounded-2xl bg-brand-light flex items-center justify-center mx-auto mb-4" style="animation: float 3s ease-in-out infinite 2s">
+                            <i data-lucide="printer" class="w-6 h-6 text-brand-dark"></i>
+                        </div>
+                        <h3 class="font-bricolage font-semibold text-brand-dark mb-2 text-sm">Pretty Printing</h3>
+                        <p class="text-xs text-gray-500">Driver displays source with line numbers before compile</p>
+                    </div>
+                    <div class="anim-up-d5 feature-card text-center !p-6">
+                        <div class="w-12 h-12 rounded-2xl bg-brand-light flex items-center justify-center mx-auto mb-4" style="animation: float 3s ease-in-out infinite 2.5s">
+                            <i data-lucide="zap" class="w-6 h-6 text-brand-dark"></i>
+                        </div>
+                        <h3 class="font-bricolage font-semibold text-brand-dark mb-2 text-sm">Zero Overhead</h3>
+                        <p class="text-xs text-gray-500">Generated C++ has no runtime cost vs handwritten code</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 12: Sample Walkthrough -->
+        <div class="slide flex-col items-center justify-center w-full max-w-5xl" data-label="Walkthrough">
+            <div class="w-full">
+                <div class="anim-up mb-2">
+                    <div class="badge bg-brand-light text-brand-dark border border-brand-yellow/30 text-[10px]">11 — WALKTHROUGH</div>
+                </div>
+                <h2 class="anim-up-d1 font-bricolage text-4xl md:text-5xl font-semibold text-brand-dark tracking-tight mb-8">Sample Walkthrough</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="anim-left">
+                        <div class="flex items-center gap-2 mb-3">
+                            <div class="w-3 h-3 rounded-full bg-red-400"></div>
+                            <div class="w-3 h-3 rounded-full bg-yellow-400"></div>
+                            <div class="w-3 h-3 rounded-full bg-green-400"></div>
+                            <span class="ml-2 text-xs text-gray-400 font-mono">sample.cpl</span>
+                        </div>
+                        <div class="code-block p-5 text-xs leading-relaxed">
+<span class="comment">// C++ Lite Sample Program</span>
+<span class="ident">name</span> <span class="op">=</span> <span class="string">"Aziz"</span>;
+<span class="ident">age</span> <span class="op">=</span> <span class="number">21</span>;
+
+<span class="keyword">if</span> (<span class="ident">age</span> <span class="op">&gt;=</span> <span class="number">18</span>) {
+    <span class="ident">status</span> <span class="op">=</span> <span class="string">"adult"</span>;
+    <span class="io">cout</span> <span class="op">&lt;&lt;</span> <span class="ident">name</span> <span class="op">&lt;&lt;</span> <span class="io">endl</span>;
+} <span class="keyword">else</span> {
+    <span class="ident">status</span> <span class="op">=</span> <span class="string">"minor"</span>;
+}
+
+<span class="keyword">for</span> (<span class="ident">i</span> <span class="op">=</span> <span class="number">0</span>; <span class="ident">i</span> <span class="op">&lt;</span> <span class="number">3</span>; <span class="ident">i</span> <span class="op">=</span> <span class="ident">i</span> <span class="op">+</span> <span class="number">1</span>) {
+    <span class="io">cout</span> <span class="op">&lt;&lt;</span> <span class="ident">i</span> <span class="op">&lt;&lt;</span> <span class="io">endl</span>;
+}
+                        </div>
+                    </div>
+                    <div class="anim-right">
+                        <div class="flex items-center gap-2 mb-3">
+                            <div class="w-3 h-3 rounded-full bg-red-400"></div>
+                            <div class="w-3 h-3 rounded-full bg-yellow-400"></div>
+                            <div class="w-3 h-3 rounded-full bg-green-400"></div>
+                            <span class="ml-2 text-xs text-gray-400 font-mono">output.txt</span>
+                        </div>
+                        <div class="code-block p-5 text-xs leading-relaxed">
+<span class="include">#include &lt;string&gt;</span>
+<span class="keyword">using namespace</span> std;
+
+<span class="type">string</span> <span class="ident">name</span> <span class="op">=</span> <span class="string">"Aziz"</span>;
+<span class="type">int</span> <span class="ident">age</span> <span class="op">=</span> <span class="number">21</span>;
+
+<span class="keyword">if</span> (<span class="ident">age</span> <span class="op">&gt;=</span> <span class="number">18</span>) {
+    <span class="type">string</span> <span class="ident">status</span> <span class="op">=</span> <span class="string">"adult"</span>;
+    <span class="io">cout</span> <span class="op">&lt;&lt;</span> <span class="ident">name</span> <span class="op">&lt;&lt;</span> <span class="io">endl</span>;
+} <span class="keyword">else</span> {
+    <span class="type">string</span> <span class="ident">status</span> <span class="op">=</span> <span class="string">"minor"</span>;
+}
+
+<span class="keyword">for</span> (<span class="type">int</span> <span class="ident">i</span> <span class="op">=</span> <span class="number">0</span>; <span class="ident">i</span> <span class="op">&lt;</span> <span class="number">3</span>; <span class="ident">i</span> <span class="op">=</span> <span class="ident">i</span> <span class="op">+</span> <span class="number">1</span>) {
+    <span class="io">cout</span> <span class="op">&lt;&lt;</span> <span class="ident">i</span> <span class="op">&lt;&lt;</span> <span class="io">endl</span>;
+}
+                        </div>
+                    </div>
+                </div>
+                <div class="anim-up-d5 mt-4 flex items-center justify-center gap-6 text-xs text-gray-400">
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-blue-400"></span> Inferred: string, int</span>
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-purple-400"></span> Scoped: status in block</span>
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-green-400"></span> Loop var: int i</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 13: Challenges & Solutions -->
+        <div class="slide flex-col items-center justify-center w-full max-w-5xl" data-label="Challenges">
+            <div class="w-full">
+                <div class="anim-up mb-2">
+                    <div class="badge bg-brand-light text-brand-dark border border-brand-yellow/30 text-[10px]">12 — CHALLENGES</div>
+                </div>
+                <h2 class="anim-up-d1 font-bricolage text-4xl md:text-5xl font-semibold text-brand-dark tracking-tight mb-10">Challenges & Solutions</h2>
+                <div class="space-y-5">
+                    <div class="anim-up-d2 challenge-card">
+                        <div class="flex items-start gap-4">
+                            <div class="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center shrink-0">
+                                <i data-lucide="alert-circle" class="w-5 h-5 text-red-400"></i>
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="font-bricolage font-semibold text-brand-dark mb-2">Inferring types without explicit declarations</h3>
+                                <p class="text-sm text-gray-500 mb-3">How to determine variable types when the programmer doesn't specify them?</p>
+                                <div class="flex items-start gap-2 bg-green-50 rounded-xl p-3">
+                                    <i data-lucide="lightbulb" class="w-4 h-4 text-green-600 shrink-0 mt-0.5"></i>
+                                    <p class="text-sm text-green-700"><strong>Solution:</strong> Pattern matching on literal values combined with expression type analysis in parser semantic actions.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="anim-up-d3 challenge-card">
+                        <div class="flex items-start gap-4">
+                            <div class="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center shrink-0">
+                                <i data-lucide="alert-circle" class="w-5 h-5 text-red-400"></i>
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="font-bricolage font-semibold text-brand-dark mb-2">Managing variable scope in nested blocks</h3>
+                                <p class="text-sm text-gray-500 mb-3">Variables declared inside if/for blocks should not leak to outer scope.</p>
+                                <div class="flex items-start gap-2 bg-green-50 rounded-xl p-3">
+                                    <i data-lucide="lightbulb" class="w-4 h-4 text-green-600 shrink-0 mt-0.5"></i>
+                                    <p class="text-sm text-green-700"><strong>Solution:</strong> Scope stack with push on '{' and pop on '}' — symbol table tracks current scope level.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="anim-up-d4 challenge-card">
+                        <div class="flex items-start gap-4">
+                            <div class="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center shrink-0">
+                                <i data-lucide="alert-circle" class="w-5 h-5 text-red-400"></i>
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="font-bricolage font-semibold text-brand-dark mb-2">Generating valid, compilable C++ code</h3>
+                                <p class="text-sm text-gray-500 mb-3">The output must be standard C++ that any compiler can process.</p>
+                                <div class="flex items-start gap-2 bg-green-50 rounded-xl p-3">
+                                    <i data-lucide="lightbulb" class="w-4 h-4 text-green-600 shrink-0 mt-0.5"></i>
+                                    <p class="text-sm text-green-700"><strong>Solution:</strong> Type inference engine directly emits type-prefixed declarations with proper includes and namespace.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 14: Future Enhancements -->
+        <div class="slide flex-col items-center justify-center w-full max-w-5xl" data-label="Future">
+            <div class="w-full">
+                <div class="anim-up mb-2">
+                    <div class="badge bg-brand-light text-brand-dark border border-brand-yellow/30 text-[10px]">13 — FUTURE</div>
+                </div>
+                <h2 class="anim-up-d1 font-bricolage text-4xl md:text-5xl font-semibold text-brand-dark tracking-tight mb-10">Future Enhancements</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <div class="anim-up-d2 feature-card flex items-start gap-4 !p-5">
+                        <div class="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center shrink-0">
+                            <i data-lucide="function-square" class="w-5 h-5 text-blue-500"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-brand-dark text-sm mb-1">Functions</h3>
+                            <p class="text-xs text-gray-500">Declarations with parameter type inference & return type deduction</p>
+                        </div>
+                    </div>
+                    <div class="anim-up-d2 feature-card flex items-start gap-4 !p-5">
+                        <div class="w-10 h-10 rounded-xl bg-purple-50 flex items-center justify-center shrink-0">
+                            <i data-lucide="brackets" class="w-5 h-5 text-purple-500"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-brand-dark text-sm mb-1">Arrays & Pointers</h3>
+                            <p class="text-xs text-gray-500">Array declarations, pointer types, and memory operations</p>
+                        </div>
+                    </div>
+                    <div class="anim-up-d3 feature-card flex items-start gap-4 !p-5">
+                        <div class="w-10 h-10 rounded-xl bg-green-50 flex items-center justify-center shrink-0">
+                            <i data-lucide="box" class="w-5 h-5 text-green-500"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-brand-dark text-sm mb-1">Classes & Structs</h3>
+                            <p class="text-xs text-gray-500">OOP support with member type inference</p>
+                        </div>
+                    </div>
+                    <div class="anim-up-d3 feature-card flex items-start gap-4 !p-5">
+                        <div class="w-10 h-10 rounded-xl bg-yellow-50 flex items-center justify-center shrink-0">
+                            <i data-lucide="puzzle" class="w-5 h-5 text-yellow-600"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-brand-dark text-sm mb-1">Templates</h3>
+                            <p class="text-xs text-gray-500">Generic programming with auto type parameters</p>
+                        </div>
+                    </div>
+                    <div class="anim-up-d4 feature-card flex items-start gap-4 !p-5">
+                        <div class="w-10 h-10 rounded-xl bg-pink-50 flex items-center justify-center shrink-0">
+                            <i data-lucide="library" class="w-5 h-5 text-pink-500"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-brand-dark text-sm mb-1">Std Library</h3>
+                            <p class="text-xs text-gray-500">Integration with vector, map, algorithm, etc.</p>
+                        </div>
+                    </div>
+                    <div class="anim-up-d5 feature-card flex items-start gap-4 !p-5">
+                        <div class="w-10 h-10 rounded-xl bg-orange-50 flex items-center justify-center shrink-0">
+                            <i data-lucide="gauge" class="w-5 h-5 text-orange-500"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-brand-dark text-sm mb-1">Optimizations</h3>
+                            <p class="text-xs text-gray-500">Compile-time dead code elimination, constant folding</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 15: Conclusion -->
+        <div class="slide flex-col items-center justify-center text-center w-full max-w-4xl" data-label="Conclusion">
+            <div class="w-full">
+                <div class="anim-up-d1 mb-6">
+                    <div class="badge bg-brand-light text-brand-dark border border-brand-yellow/30">14 — CONCLUSION</div>
+                </div>
+                <h2 class="anim-up-d2 font-bricolage text-4xl md:text-6xl font-semibold text-brand-dark tracking-tight leading-[0.95] mb-10">
+                    Bringing Python's<br>
+                    <span class="relative inline-block">
+                        Ease to C++
+                        <svg class="absolute -bottom-2 left-0 w-full" viewBox="0 0 300 12" fill="none">
+                            <path d="M2 8 Q75 2 150 8 Q225 14 298 6" stroke="#F9DB79" stroke-width="4" stroke-linecap="round"/>
+                        </svg>
+                    </span>
+                </h2>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
+                    <div class="anim-up-d2 feature-card text-center !p-5">
+                        <i data-lucide="sparkles" class="w-6 h-6 text-brand-yellow mx-auto mb-2"></i>
+                        <p class="text-xs font-semibold text-brand-dark">Innovation</p>
+                        <p class="text-[10px] text-gray-400 mt-1">Python-style typing</p>
+                    </div>
+                    <div class="anim-up-d3 feature-card text-center !p-5">
+                        <i data-lucide="zap" class="w-6 h-6 text-brand-yellow mx-auto mb-2"></i>
+                        <p class="text-xs font-semibold text-brand-dark">Efficiency</p>
+                        <p class="text-[10px] text-gray-400 mt-1">No redundant types</p>
+                    </div>
+                    <div class="anim-up-d4 feature-card text-center !p-5">
+                        <i data-lucide="shield-check" class="w-6 h-6 text-brand-yellow mx-auto mb-2"></i>
+                        <p class="text-xs font-semibold text-brand-dark">Reliability</p>
+                        <p class="text-[10px] text-gray-400 mt-1">Full type safety</p>
+                    </div>
+                    <div class="anim-up-d5 feature-card text-center !p-5">
+                        <i data-lucide="graduation-cap" class="w-6 h-6 text-brand-yellow mx-auto mb-2"></i>
+                        <p class="text-xs font-semibold text-brand-dark">Learning</p>
+                        <p class="text-[10px] text-gray-400 mt-1">Compiler concepts</p>
+                    </div>
+                </div>
+                <div class="anim-up-d5 inline-flex items-center gap-3 bg-brand-dark text-white px-8 py-4 rounded-2xl">
+                    <i data-lucide="code-2" class="w-5 h-5 text-brand-yellow"></i>
+                    <span class="text-sm font-medium">Lexical Analysis → Parsing → Type Systems → Code Generation</span>
+                </div>
+                <p class="anim-up-d5 mt-8 text-sm text-gray-400">Thank you — Questions?</p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons({ attrs: { "stroke-width": 1.5 } });
+
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        let currentSlide = 0;
+
+        // Create dots
+        const dotContainer = document.getElementById('dotContainer');
+        for (let i = 0; i < totalSlides; i++) {
+            const dot = document.createElement('div');
+            dot.className = `dot-indicator ${i === 0 ? 'active' : ''}`;
+            dot.onclick = () => goToSlide(i);
+            dotContainer.appendChild(dot);
+        }
+
+        function goToSlide(index) {
+            if (index < 0 || index >= totalSlides || index === currentSlide) return;
+            
+            slides[currentSlide].classList.remove('active');
+            currentSlide = index;
+            
+            // Small delay for transition
+            requestAnimationFrame(() => {
+                slides[currentSlide].classList.add('active');
+            });
+
+            // Update dots
+            document.querySelectorAll('.dot-indicator').forEach((d, i) => {
+                d.classList.toggle('active', i === currentSlide);
+            });
+
+            // Update progress bar
+            document.getElementById('progressBar').style.width = `${((currentSlide + 1) / totalSlides) * 100}%`;
+
+            // Update slide counter
+            document.getElementById('currentSlideNum').textContent = String(currentSlide + 1).padStart(2, '0');
+
+            // Update label
+            document.getElementById('slideLabel').textContent = slides[currentSlide].dataset.label || '';
+
+            // Re-init icons for new slide
+            lucide.createIcons({ attrs: { "stroke-width": 1.5 } });
+        }
+
+        function nextSlide() { goToSlide(currentSlide + 1); }
+        function prevSlide() { goToSlide(currentSlide - 1); }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                prevSlide();
+            } else if (e.key === 'Home') {
+                e.preventDefault();
+                goToSlide(0);
+            } else if (e.key === 'End') {
+                e.preventDefault();
+                goToSlide(totalSlides - 1);
+            }
+        });
+
+        // Touch/swipe support
+        let touchStartX = 0;
+        let touchStartY = 0;
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+            touchStartY = e.changedTouches[0].screenY;
+        });
+        document.addEventListener('touchend', (e) => {
+            const dx = e.changedTouches[0].screenX - touchStartX;
+            const dy = e.changedTouches[0].screenY - touchStartY;
+            if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 50) {
+                if (dx < 0) nextSlide();
+                else prevSlide();
+            }
+        });
+
+        // Initial state
+        slides[0].classList.add('active');
+    </script>
+</body>
+</html>
